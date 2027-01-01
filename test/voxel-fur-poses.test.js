@@ -11,6 +11,14 @@ const fur = new Style(voxelFur);
 const animals = Object.keys(voxelFur.components.animal.variants);
 const svg = (style, options) => new Avatar(style, options).toString();
 const poses = Object.keys(voxelFur.components.pose.variants);
+const armsVariants = Object.keys(voxelFur.components.arms.variants);
+const items = Object.keys(voxelFur.components.item.variants);
+/** Every combination of pose, arms and, where it matters, item. */
+const combinations = poses.flatMap((poseVariant) =>
+  armsVariants.flatMap((armsVariant) =>
+    armsVariant === 'holding'
+      ? items.map((itemVariant) => ({ poseVariant, armsVariant, itemVariant }))
+      : [{ poseVariant, armsVariant }]));
 const outfits = Object.keys(voxelArt.components.outfit.variants);
 const SKIN = '#123456';
 
@@ -57,7 +65,11 @@ test('canvas, shadow, shoes and legs match Voxel Art', () => {
   const lower = (elements) => elements.filter((e) => e.name === 'path');
   const original = lower(voxelArt.canvas.elements);
   assert.ok(original.length > 10);
-  assert.deepEqual(lower(voxelFur.components.pose.variants.standing.elements), original);
+  const { pose, standingFigure } = voxelFur.components;
+  assert.deepEqual([
+    ...lower(pose.variants.standing.elements),
+    ...lower(standingFigure.variants.default.elements),
+  ], original);
   assert.equal(voxelFur.canvas.width, voxelArt.canvas.width);
   assert.equal(voxelFur.canvas.height, voxelArt.canvas.height);
 });
@@ -98,16 +110,17 @@ for (const animal of animals) {
   });
 
   test(`${animal}: stays on the canvas in every pose`, () => {
-    for (const poseVariant of poses) {
+    for (const combination of combinations) {
+      const { poseVariant } = combination;
       const text = svg(fur, {
-        seed: 'x', animalVariant: animal, poseVariant, outfitVariant: 'dress', topProbability: 0,
+        seed: 'x', animalVariant: animal, outfitVariant: 'dress', topProbability: 0, ...combination,
       });
       for (const { d, at } of draw(text)) {
         // Generated artwork uses absolute M/L polygons and M..h..v..h rectangles.
         for (const [, px, py] of d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) {
           const [x, y] = [+px + at[0], +py + at[1]];
           // Tails move by 2.5 when they wag.
-          assert.ok(x >= 0 && x <= (poseVariant === 'lying' ? 125.5 : 128) && y >= 0 && y <= 128, `${poseVariant}: ${x} ${y}`);
+          assert.ok(x >= 0 && x <= (poseVariant === 'lying' ? 125.5 : 128) && y >= 0 && y <= 128, `${JSON.stringify(combination)}: ${x} ${y}`);
         }
       }
     }
@@ -133,13 +146,19 @@ test('tails move to the other end of the body when lying', () => {
   }
 });
 
-test('avatars stand unless a pose is requested', () => {
+test('avatars stand with lowered arms unless something else is requested', () => {
+  const picks = (seed, options) => new Avatar(fur, { seed, ...options }).toJSON().options;
   for (let i = 0; i < 200; i++) {
-    assert.equal(new Avatar(fur, { seed: `seed-${i}` }).toJSON().options.poseVariant, 'standing');
+    const { poseVariant, armsVariant } = picks(`seed-${i}`);
+    assert.deepEqual([poseVariant, armsVariant], ['standing', 'down']);
   }
   const mixed = Array.from({ length: 200 }, (_, i) =>
-    new Avatar(fur, { seed: `seed-${i}`, poseVariant: poses }).toJSON().options.poseVariant);
-  assert.deepEqual(new Set(mixed), new Set(poses));
+    picks(`seed-${i}`, { poseVariant: poses, armsVariant: armsVariants }));
+  assert.deepEqual(new Set(mixed.map((m) => m.poseVariant)), new Set(poses));
+  const [lying, upright] = [true, false].map((is) =>
+    mixed.filter((m) => (m.poseVariant === 'lying') === is).map((m) => m.armsVariant));
+  assert.deepEqual(new Set(upright), new Set(armsVariants));
+  assert.deepEqual(new Set(lying), new Set([undefined])); // Has arms of its own.
 });
 
 test('poses leave standing Voxel Art avatars as they are', () => {
@@ -152,26 +171,33 @@ test('poses leave standing Voxel Art avatars as they are', () => {
   }
 });
 
-const RAISED = { leftHandUp: ['left'], rightHandUp: ['right'], handsUp: ['left', 'right'] };
 for (const pose of poses) {
-  test(`${pose}: every outfit has one arm per side`, () => {
-    for (const outfitVariant of outfits) {
-      const text = svg(fur, { seed: 'x', poseVariant: pose, outfitVariant });
-      const drawn = [...text.matchAll(/data-dicebear-component="(\w+)"/g)].map((m) => m[1]);
-      const count = (pattern) => drawn.filter((name) => pattern.test(name)).length;
-      for (const side of ['left', 'right']) {
-        const up = RAISED[pose]?.includes(side) ? 1 : 0;
-        const message = `${outfitVariant}, ${side}`;
-        assert.equal(count(new RegExp(`^${side}Forearm`)), up, message);
-        assert.equal(count(new RegExp(`^${side}UpperArm$`)), up, message);
-        const down = pose === 'lying' ? 0 : 1 - up;
-        assert.equal(count(new RegExp(`^${side}(Sleeve|BareArm)$`)), down, message);
+  test(`${pose}: every outfit has one arm and one hand per side`, () => {
+    const upright = pose === 'lying' ? 0 : 1;
+    for (const combination of combinations.filter((c) => c.poseVariant === pose)) {
+      for (const outfitVariant of outfits) {
+        const text = svg(fur, { seed: 'x', outfitVariant, ...combination });
+        const drawn = [...text.matchAll(/data-dicebear-component="(\w+)"/g)].map((m) => m[1]);
+        const count = (pattern) => drawn.filter((name) => pattern.test(name)).length;
+        const message = JSON.stringify({ outfitVariant, ...combination });
+        for (const side of ['left', 'right']) {
+          const bare = count(new RegExp(`^${side}BareArm(Raising)?$`));
+          const arms = count(new RegExp(`^${side}(Sleeve|[A-Z][a-z]+Shoulder)(Raising)?$`));
+          const hands = count(new RegExp(`^${side}(Hand|HipsHand|[A-Z][a-z]+FrontHand)(Raising)?$`));
+          assert.equal(arms + bare, upright, message);
+          assert.equal(hands + bare, upright, message);
+        }
+        assert.equal(count(/^item$/), combination.armsVariant === 'holding' ? upright : 0, message);
+        assert.equal(count(/^lying(Torso|Coat)$/), 1 - upright, message);
+        assert.equal(count(/^lyingHands$/), 1 - upright, message);
       }
-      const lying = pose === 'lying' ? 1 : 0;
-      assert.equal(count(/^lyingArms/), lying, outfitVariant);
-      assert.equal(count(/^lyingSleeve$/), lying, outfitVariant);
-      assert.equal(count(/^upright(?!Top)/), 1 - lying, outfitVariant);
-      assert.equal(count(/^lapSkirt$/), pose === 'sitting' && outfitVariant === 'dress' ? 1 : 0);
     }
   });
 }
+
+test('the chair can be left out', () => {
+  const chair = (options) => svg(fur, { seed: 'x', ...options }).includes('id="chair-');
+  assert.equal(chair({ poseVariant: 'chair' }), true);
+  assert.equal(chair({ poseVariant: 'chair', chairProbability: 0 }), false);
+  assert.equal(chair({ poseVariant: 'standing' }), false);
+});

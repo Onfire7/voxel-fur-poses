@@ -10,7 +10,8 @@ const img = (style, options) =>
   `<img width="180" height="180" alt="" src="${new Avatar(style, options).toDataUri()}">`;
 const animals = Object.keys(voxelFur.components.animal.variants);
 const poses = Object.keys(voxelFur.components.pose.variants);
-const outfits = Object.keys(voxelFur.components.outfit.variants);
+const armsVariants = Object.keys(voxelFur.components.arms.variants);
+const items = Object.keys(voxelFur.components.item.variants);
 const seeds = Array.from({ length: 18 }, (_, i) => `seed-${i}`);
 
 const section = (title, items) => `<h2>${title}</h2><div>${items.join('')}</div>`;
@@ -20,9 +21,13 @@ ${section('Animals', animals.map((a) => img(fur, {
   seed: a, animalVariant: a, [`${a}ColorOrder`]: 'fixed', topProbability: 0, glassesProbability: 0,
   eyesVariant: 'open', mouthVariant: 'smile', eyebrowsProbability: 0, animation: true,
 })))}
-${section('Poses', poses.slice(1).flatMap((poseVariant) => animals.map((a, i) => img(fur, {
-  seed: a, animalVariant: a, poseVariant, outfitVariant: outfits[i % outfits.length], animation: true,
-}))))}
+${poses.map((poseVariant, j) => section(`Pose: ${poseVariant}`, armsVariants.map((armsVariant, i) => {
+  const a = animals[(i + j * armsVariants.length) % animals.length];
+  return img(fur, { seed: a, animalVariant: a, poseVariant, armsVariant, animation: true });
+}))).join('')}
+${section('Items', items.map((itemVariant, i) => img(fur, {
+  seed: itemVariant, animalVariant: animals[i], armsVariant: 'holding', itemVariant, animation: true,
+})))}
 ${section('Random', seeds.concat(seeds.map((s) => s + 'b')).map((seed) => img(fur, { seed, animation: true })))}
 ${section('Same seed in Voxel Art and Voxel Fur', seeds.slice(0, 9).flatMap((seed) => [
   img(human, { seed }), img(fur, { seed }),
