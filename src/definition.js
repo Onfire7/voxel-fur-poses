@@ -23,6 +23,31 @@ function find(elements, test, what) {
   return found;
 }
 
+const tailOf = (animal) => `${animal}Tail`;
+
+/** A tail, moved by the `wag` animation. */
+const drawTail = (elements) =>
+  group(elements, {
+    animations: [
+      {
+        name: 'wag',
+        duration: 3,
+        tracks: {
+          translateX: {
+            keyframes: [
+              { at: 0, value: 0, easing: 'hold' },
+              { at: 60, value: 2.5, easing: 'hold' },
+              { at: 70, value: 0, easing: 'hold' },
+              { at: 80, value: 2.5, easing: 'hold' },
+              { at: 90, value: 0, easing: 'hold' },
+              { at: 100, value: 0 },
+            ],
+          },
+        },
+      },
+    ],
+  });
+
 /** Builds the style on top of the Voxel Art definition it has to match. */
 export function createDefinition(voxelArt) {
   const canvas = voxelArt.canvas.elements;
@@ -46,30 +71,7 @@ export function createDefinition(voxelArt) {
     const [dx, dy] = animal.muzzle.mouth;
     return group(
       [
-        ...(animal.behind
-          ? [
-              group(animal.behind, {
-                animations: [
-                  {
-                    name: 'wag',
-                    duration: 3,
-                    tracks: {
-                      translateX: {
-                        keyframes: [
-                          { at: 0, value: 0, easing: 'hold' },
-                          { at: 60, value: 2.5, easing: 'hold' },
-                          { at: 70, value: 0, easing: 'hold' },
-                          { at: 80, value: 2.5, easing: 'hold' },
-                          { at: 90, value: 0, easing: 'hold' },
-                          { at: 100, value: 0 },
-                        ],
-                      },
-                    },
-                  },
-                ],
-              }),
-            ]
-          : []),
+        ...(animal.behind ? [component(tailOf(name))] : []),
         ref('outfit'),
         chinShadow,
         ...(animal.mane ?? []),
@@ -101,6 +103,14 @@ export function createDefinition(voxelArt) {
       ),
     },
   };
+  const tails = Object.entries(animals).filter(([, { behind }]) => behind);
+  for (const [name, { behind }] of tails) {
+    components[tailOf(name)] = {
+      width: voxelArt.canvas.width,
+      height: voxelArt.canvas.height,
+      variants: { default: { elements: [drawTail(behind)] } },
+    };
+  }
   for (const [name, source] of Object.entries(voxelArt.components)) {
     if (DROPPED_COMPONENTS.includes(name)) continue;
     const copy = structuredClone(source);
@@ -141,5 +151,5 @@ export function createDefinition(voxelArt) {
       ),
     },
     components,
-  });
+  }, { tails: tails.map(([name]) => tailOf(name)) });
 }

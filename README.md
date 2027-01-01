@@ -2,7 +2,7 @@
 
 # Voxel Fur Poses
 
-[Voxel Fur](https://github.com/Onfire7/voxel-fur) whose animals can also sit and raise their hands.
+[Voxel Fur](https://github.com/Onfire7/voxel-fur) whose animals can also sit, lie down and raise their hands.
 
 A [DiceBear](https://www.dicebear.com) avatar style: anthropomorphic animals on the body of DiceBear's
 [Voxel Art](https://www.dicebear.com/styles/voxel-art/), so both styles can be mixed freely.
@@ -26,7 +26,7 @@ new Avatar(style, { seed: 'Felix', animalVariant: 'fox', foxColor: '#d4602a' }).
 | Option | Values |
 | --- | --- |
 | `animalVariant` | `bear` `cat` `cow` `deer` `dog` `fox` `koala` `lion` `monkey` `mouse` `panda` `pig` `rabbit` `raccoon` `tiger` `wolf` |
-| `poseVariant` | `standing` `sitting` `leftHandUp` `rightHandUp` `handsUp` |
+| `poseVariant` | `standing` `sitting` `leftHandUp` `rightHandUp` `handsUp` `lying` |
 | `<animal>Color` | Fur color of that animal, e.g. `foxColor`. Pale and dark markings follow it. |
 | `wagAnimation` | Tail animation, next to Voxel Art's `blink` and `stretch`. `animation: true` plays all. |
 
@@ -42,6 +42,7 @@ new Avatar(style, { seed: 'Felix', poseVariant: ['standing', 'sitting'] }).toStr
 ```
 
 Left and right are the avatar's own, so `leftHandUp` raises the hand on the right of the image.
+Lying avatars keep still when `stretch` plays.
 
 ## Compatibility with Voxel Art
 
@@ -72,7 +73,7 @@ Animals live in [`src/animals.js`](src/animals.js). To add one, add an entry wit
 markings and tail.
 
 Poses live in [`src/poses.js`](src/poses.js). `withPoses` also works on the Voxel Art definition itself. The
-arms and hems it splits off the outfits (`leftSleeve`, `longCoat`, …) show up as components with options of
+arms, hems and tails it splits off (`leftSleeve`, `longCoat`, `foxTailLying`, …) show up as components with options of
 their own; the pose picks them, so there is no need to set those.
 
 ## License

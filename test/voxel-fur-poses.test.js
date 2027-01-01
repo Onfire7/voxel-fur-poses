@@ -106,7 +106,8 @@ for (const animal of animals) {
         // Generated artwork uses absolute M/L polygons and M..h..v..h rectangles.
         for (const [, px, py] of d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) {
           const [x, y] = [+px + at[0], +py + at[1]];
-          assert.ok(x >= 0 && x <= 128 && y >= 0 && y <= 128, `${poseVariant}: ${x} ${y}`);
+          // Tails move by 2.5 when they wag.
+          assert.ok(x >= 0 && x <= (poseVariant === 'lying' ? 125.5 : 128) && y >= 0 && y <= 128, `${poseVariant}: ${x} ${y}`);
         }
       }
     }
@@ -120,6 +121,17 @@ for (const animal of animals) {
     assert.match(text, /<g fill="url\(#[^)]+\)"/);
   });
 }
+
+test('tails move to the other end of the body when lying', () => {
+  for (const animal of animals) {
+    const tails = (poseVariant) =>
+      [...svg(fur, { seed: 'x', animalVariant: animal, poseVariant }).matchAll(/data-dicebear-component="(\w+Tail\w*)"/g)]
+        .map((m) => m[1]);
+    const has = voxelFur.components[`${animal}Tail`] !== undefined;
+    assert.deepEqual(tails('standing'), has ? [`${animal}Tail`] : []);
+    assert.deepEqual(tails('lying'), has ? [`${animal}TailLying`] : []);
+  }
+});
 
 test('avatars stand unless a pose is requested', () => {
   for (let i = 0; i < 200; i++) {
@@ -152,8 +164,13 @@ for (const pose of poses) {
         const message = `${outfitVariant}, ${side}`;
         assert.equal(count(new RegExp(`^${side}Forearm`)), up, message);
         assert.equal(count(new RegExp(`^${side}UpperArm$`)), up, message);
-        assert.equal(count(new RegExp(`^${side}(Sleeve|BareArm)$`)), 1 - up, message);
+        const down = pose === 'lying' ? 0 : 1 - up;
+        assert.equal(count(new RegExp(`^${side}(Sleeve|BareArm)$`)), down, message);
       }
+      const lying = pose === 'lying' ? 1 : 0;
+      assert.equal(count(/^lyingArms/), lying, outfitVariant);
+      assert.equal(count(/^lyingSleeve$/), lying, outfitVariant);
+      assert.equal(count(/^upright(?!Top)/), 1 - lying, outfitVariant);
       assert.equal(count(/^lapSkirt$/), pose === 'sitting' && outfitVariant === 'dress' ? 1 : 0);
     }
   });
