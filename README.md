@@ -24,8 +24,22 @@ new Avatar(style, { seed: 'Felix', animalVariant: 'fox', foxColor: '#d4602a' }).
 | Option | Values |
 | --- | --- |
 | `animalVariant` | `bear` `cat` `cow` `deer` `dog` `fox` `koala` `lion` `monkey` `mouse` `panda` `pig` `rabbit` `raccoon` `tiger` `wolf` |
+| `poseVariant` | `standing` `sitting` `leftHandUp` `rightHandUp` `handsUp` |
 | `<animal>Color` | Fur color of that animal, e.g. `foxColor`. Pale and dark markings follow it. |
 | `wagAnimation` | Tail animation, next to Voxel Art's `blink` and `stretch`. `animation: true` plays all. |
+
+### Poses
+
+![All poses](assets/poses.png)
+
+Avatars stand unless you ask for something else. Pass one pose, or several to let the seed choose:
+
+```js
+new Avatar(style, { seed: 'Felix', poseVariant: 'handsUp' }).toString();
+new Avatar(style, { seed: 'Felix', poseVariant: ['standing', 'sitting'] }).toString();
+```
+
+Left and right are the avatar's own, so `leftHandUp` raises the hand on the right of the image.
 
 ## Compatibility with Voxel Art
 
@@ -38,6 +52,7 @@ and clothing colors in both styles.
 Differences:
 
 - `skinColor` is replaced by the fur colors; DiceBear ignores it here.
+- `poseVariant` does not exist in Voxel Art. Both styles match when standing, which is the default.
 - `beard` and `nose` are gone, the muzzle takes their place. The mouth moves with the muzzle.
 - `top` has no `animalEars` and `bunnyEars` hoods and shows up in 45 % of avatars instead of 96 %
   (`topProbability`). Without the hoods, a seed can get a different hairstyle than in Voxel Art.
@@ -53,6 +68,10 @@ npm test
 
 Animals live in [`src/animals.js`](src/animals.js). To add one, add an entry with its colors, muzzle, ears,
 markings and tail.
+
+Poses live in [`src/poses.js`](src/poses.js). `withPoses` also works on the Voxel Art definition itself. The
+arms and hems it splits off the outfits (`leftSleeve`, `longCoat`, …) show up as components with options of
+their own; the pose picks them, so there is no need to set those.
 
 ## License
 

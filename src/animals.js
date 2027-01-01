@@ -106,7 +106,13 @@ const thinTail = (color, top = 80, tip = color) => [
   ...box(103.5, top, 5, 7.5, 2.5, tip),
 ];
 
-const pomTail = (size, color) => box(90, 99, size, size, 5, color);
+/** Joins a short tail to the body. Only visible when a raised arm bares it. */
+const tailBase = (y, h, color) => box(84, y, 7, h, 2, color);
+
+const pomTail = (size, color) => [
+  ...tailBase(100, 5, color),
+  ...box(90, 99, size, size, 5, color),
+];
 
 /**
  * Every animal supplies, all optional except `fur` and `muzzle`:
@@ -162,7 +168,7 @@ export const animals = {
 
   deer: {
     fur: ['#b9794a', '#a0653d', '#cf9a66', '#8c6248'],
-    behind: [...box(90, 95, 7.5, 7.5, 4), ...box(90, 102.5, 7.5, 5, 4, CREAM)],
+    behind: [...tailBase(96, 5), ...box(90, 95, 7.5, 7.5, 4), ...box(90, 102.5, 7.5, 5, 4, CREAM)],
     markings: [
       ...flat(
         [[49, 36.5, 2.5, 2.5], [57.75, 34, 2.5, 2.5], [66.5, 36.5, 2.5, 2.5], [53.5, 41.5, 2.5, 2.5], [62, 41.5, 2.5, 2.5]],
@@ -301,6 +307,7 @@ export const animals = {
   pig: {
     fur: ['#f4a9b4', '#eb95a3', '#f7c4c4', '#d9a48f'],
     behind: [
+      ...tailBase(100, 3.5),
       ...box(90, 100, 7.5, 3.5, 2),
       ...box(97.5, 95, 3.5, 8.5, 2),
       ...box(97.5, 91.5, 8.5, 3.5, 2),
