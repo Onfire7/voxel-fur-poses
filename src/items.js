@@ -44,13 +44,6 @@ const phone = () => [
   ...flat([[51, 87.5, 1.25, 1.25]], WHITE, 0.8),
 ];
 
-const controller = () => [
-  colored('item', [...box(43, 96, 23.5, 7.5, 4), ...box(46, 94, 17.5, 4, 4)]),
-  // Stick and buttons.
-  ...flat([[53.25, 97.5, 1.25, 3.75], [52, 98.75, 3.75, 1.25]], INK),
-  ...flat([[57.25, 97.5, 1.75, 1.75], [57.25, 100, 1.75, 1.75]], WHITE, 0.9),
-];
-
 const flower = () => [
   ...box(17, 48, 2.5, 20, 1, '#3f9b57'),
   ...box(19.5, 56, 5, 2.5, 1, '#3f9b57'),
@@ -90,7 +83,7 @@ const sign = () => [
   colored('item', heart(12, 34, 2.5)),
 ];
 
-export const ITEMS = { cup, book, phone, flower, balloon, controller, sign };
+export const ITEMS = { cup, book, phone, flower, balloon, sign };
 export const RAISED = ['flower', 'balloon', 'sign'];
 export const SIPPED = ['cup'];
 /** Held by the edges, with the hands further apart. */

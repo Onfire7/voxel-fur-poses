@@ -29,7 +29,7 @@ new Avatar(style, { seed: 'Felix', animalVariant: 'fox', foxColor: '#d4602a' }).
 | `animalVariant` | `bear` `cat` `cow` `deer` `dog` `fox` `koala` `lion` `monkey` `mouse` `panda` `pig` `rabbit` `raccoon` `tiger` `wolf` |
 | `poseVariant` | `standing` `sitting` (on the floor) `chair` `lying` |
 | `armsVariant` | `down` `leftUp` `rightUp` `bothUp` `waving` `cheering` `onHips` `holding` |
-| `itemVariant` | What `holding` arms hold: `cup` `book` `phone` `flower` `balloon` `controller` `sign` |
+| `itemVariant` | What `holding` arms hold: `cup` `book` `phone` `flower` `balloon` `sign` |
 | `chairVariant` | `wooden` `stool` |
 | `itemColor`, `chairColor` | Colors of the item and the chair. |
 | `<animal>Color` | Fur color of that animal, e.g. `foxColor`. Pale and dark markings follow it. |
