@@ -53,6 +53,8 @@ new Avatar(style, { seed: 'Felix', poseVariant: ['standing', 'sitting'] }).toStr
 - `chairProbability: 0` leaves out the chair, to put the avatar on a seat of your own. The feet are where they are
   when standing.
 - Lying avatars keep still when `stretch` plays.
+- To put several avatars with the same seed but different poses or items inline into one page, set
+  `idRandomization: true`. Otherwise they share ids, and all look like the first one.
 
 ## Compatibility with Voxel Art
 

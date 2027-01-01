@@ -39,9 +39,9 @@ const book = () => [
 ];
 
 const phone = () => [
-  colored('item', box(50, 87, 9.5, 15, 1.5)),
-  ...flat([[51.25, 88.5, 3.5, 3.5]], INK),
-  ...flat([[52, 89.25, 1, 1]], WHITE, 0.8),
+  colored('item', box(48, 84.5, 14, 22, 2)),
+  ...flat([[49.75, 86.25, 5, 5]], INK),
+  ...flat([[51, 87.5, 1.25, 1.25]], WHITE, 0.8),
 ];
 
 const controller = () => [
@@ -93,6 +93,8 @@ const sign = () => [
 export const ITEMS = { cup, book, phone, flower, balloon, controller, sign };
 export const RAISED = ['flower', 'balloon', 'sign'];
 export const SIPPED = ['cup'];
+/** Held by the edges, with the hands further apart. */
+export const WIDE = ['book'];
 export const CARRIED = Object.keys(ITEMS)
-  .filter((name) => !RAISED.includes(name) && !SIPPED.includes(name));
+  .filter((name) => ![...RAISED, ...SIPPED, ...WIDE].includes(name));
 export const ITEM_COLORS = ['#e5484d', '#f2a33a', '#2f9e6e', '#3b82f6', '#8b5cf6', '#ec6fa7'];

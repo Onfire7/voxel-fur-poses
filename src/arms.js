@@ -7,7 +7,7 @@
  * inherit it from the outfit.
  */
 import { animated, armBox, stripes } from './draw.js';
-import { CARRIED, RAISED, SIPPED, sipping } from './items.js';
+import { CARRIED, RAISED, SIPPED, sipping, WIDE } from './items.js';
 
 const SIZE = 7.5;
 /** Front of a raised arm: the elbow's top, and the wrist. */
@@ -40,6 +40,7 @@ export const ARMS = {
 const HOLDING = [
   { items: RAISED, right: 'up', left: 'down', suffix: 'Raising' },
   { items: CARRIED, right: 'carry', left: 'carry', suffix: '' },
+  { items: WIDE, right: 'grip', left: 'grip', suffix: '' },
   { items: SIPPED, right: 'sip', left: 'sip', suffix: '' },
 ];
 
@@ -82,12 +83,20 @@ const WAVE_X = SIDES.right.up;
 
 /** In front of the chest: sleeves come from both sides, hands meet the item. */
 const FRONT = 95;
-const reaching = (side) =>
-  side === 'right' ? armBox(29.5, FRONT, 15, SIZE) : armBox(65.5, FRONT, 19, SIZE);
+const HAND = 5.5;
+/** Outer edges of the hands, where the sleeves end. */
+const NARROW = { right: 44.5, left: 65.5 };
+const EDGES = { right: 37, left: 72 };
+const reaching = (side, grip = NARROW) =>
+  side === 'right'
+    ? armBox(29.5, FRONT, grip.right - 29.5, SIZE)
+    : armBox(grip.left, FRONT, 84.5 - grip.left, SIZE);
 const reachingStripes = (side) =>
   stripes((side === 'right' ? [32, 37] : [74, 79]).map((x) => [x, FRONT, 2.5, SIZE]));
+const grippingStripes = (side) => stripes([[side === 'right' ? 32 : 77, FRONT, 2.5, SIZE]]);
 /** Flat, so that it does not hide the item. */
-const reachingHand = (side) => armBox(side === 'right' ? 44.5 : 60, FRONT, 5.5, SIZE, 1.25);
+const reachingHand = (side, grip = NARROW) =>
+  armBox(side === 'right' ? grip.right : grip.left - HAND, FRONT, HAND, SIZE, 1.25);
 
 /** Elbow pointing outwards, hand on the hip. */
 const HIPS = { right: 24, left: 88 };
@@ -142,9 +151,15 @@ export const STATES = {
   },
   carry: {
     shoulder: (side) => armBox(SIDES[side].down, 85.7, SIZE, 15),
-    sleeve: reaching,
+    sleeve: (side) => reaching(side),
     stripes: reachingStripes,
-    hand: reachingHand,
+    hand: (side) => reachingHand(side),
+  },
+  grip: {
+    shoulder: (side) => armBox(SIDES[side].down, 85.7, SIZE, 15),
+    sleeve: (side) => reaching(side, EDGES),
+    stripes: grippingStripes,
+    hand: (side) => reachingHand(side, EDGES),
   },
   sip: {
     shoulder: (side) => armBox(SIDES[side].down, 85.7, SIZE, 15),
