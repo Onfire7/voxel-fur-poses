@@ -55,8 +55,9 @@ const SEAT = CHAIR_FLOOR - TORSO.bottom;
 const chairLegs = () => {
   const at = ahead(CHAIR_FLOOR);
   return [42, 62].flatMap((x) => [
-    colored('pants', at(x, 15, SEAT - 4, 6, 8, 4)),
+    // The shins stand on the shoes, so they are drawn over them.
     colored('shoes', at(x - 0.5, 16, 5, 8, 9.5)),
+    colored('pants', at(x, 15, SEAT - 5, 6, 8, 5)),
     colored('pants', at(x, 15, 9, 8, 8, SEAT)),
   ]);
 };
