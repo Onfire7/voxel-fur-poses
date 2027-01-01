@@ -1,13 +1,13 @@
 {
-  "name": "voxel-fur",
+  "name": "voxel-fur-poses",
   "version": "0.1.0",
   "private": true,
-  "description": "A DiceBear avatar style: anthropomorphic animals on the Voxel Art body.",
+  "description": "A DiceBear avatar style: anthropomorphic animals on the Voxel Art body, with poses.",
   "license": "CC0-1.0",
   "type": "module",
   "exports": {
-    ".": "./dist/voxel-fur.json",
-    "./voxel-fur.json": "./dist/voxel-fur.json"
+    ".": "./dist/voxel-fur-poses.json",
+    "./voxel-fur-poses.json": "./dist/voxel-fur-poses.json"
   },
   "files": [
     "dist"

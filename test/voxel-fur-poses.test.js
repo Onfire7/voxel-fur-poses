@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Avatar, Style } from '@dicebear/core';
 import voxelArt from '@dicebear/styles/voxel-art.json' with { type: 'json' };
-import voxelFur from '../dist/voxel-fur.json' with { type: 'json' };
+import voxelFur from '../dist/voxel-fur-poses.json' with { type: 'json' };
 import { createDefinition } from '../src/definition.js';
 import { withPoses } from '../src/poses.js';
 

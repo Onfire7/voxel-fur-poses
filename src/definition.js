@@ -125,10 +125,10 @@ export function createDefinition(voxelArt) {
       license: {
         name: 'CC0 1.0',
         url: 'https://creativecommons.org/publicdomain/zero/1.0/',
-        text: '“Voxel Fur”, based on “Voxel Art” (https://www.dicebear.com) by “DiceBear”, licensed under “CC0 1.0” (https://creativecommons.org/publicdomain/zero/1.0/)',
+        text: '“Voxel Fur Poses”, based on “Voxel Art” (https://www.dicebear.com) by “DiceBear”, licensed under “CC0 1.0” (https://creativecommons.org/publicdomain/zero/1.0/)',
       },
-      creator: { name: 'Voxel Fur' },
-      source: { name: 'Voxel Fur' },
+      creator: { name: 'Voxel Fur Poses' },
+      source: { name: 'Voxel Fur Poses' },
     },
     attributes: voxelArt.attributes,
     colors: { ...shared, ...Object.fromEntries(fur) },

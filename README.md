@@ -1,6 +1,8 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Voxel Fur
+# Voxel Fur Poses
+
+[Voxel Fur](https://github.com/Onfire7/voxel-fur) whose animals can also sit and raise their hands.
 
 A [DiceBear](https://www.dicebear.com) avatar style: anthropomorphic animals on the body of DiceBear's
 [Voxel Art](https://www.dicebear.com/styles/voxel-art/), so both styles can be mixed freely.
@@ -9,11 +11,11 @@ A [DiceBear](https://www.dicebear.com) avatar style: anthropomorphic animals on 
 
 ## Usage
 
-The style is a definition file for `@dicebear/core` 11: [`dist/voxel-fur.json`](dist/voxel-fur.json).
+The style is a definition file for `@dicebear/core` 11: [`dist/voxel-fur-poses.json`](dist/voxel-fur-poses.json).
 
 ```js
 import { Avatar, Style } from '@dicebear/core';
-import voxelFur from './dist/voxel-fur.json' with { type: 'json' };
+import voxelFur from './dist/voxel-fur-poses.json' with { type: 'json' };
 
 const style = new Style(voxelFur);
 
@@ -61,7 +63,7 @@ Differences:
 
 ```sh
 npm install
-npm run build     # src/ + @dicebear/styles -> dist/voxel-fur.json
+npm run build     # src/ + @dicebear/styles -> dist/voxel-fur-poses.json
 npm run preview   # writes preview.html
 npm test
 ```
